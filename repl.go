@@ -14,7 +14,7 @@ func cleanInput(text string) []string {
 	return splitText
 }
 
-func startRepl() {
+func startRepl(cfg *config) {
 	scanner := bufio.NewScanner(os.Stdin)
 
 	for {
@@ -27,11 +27,11 @@ func startRepl() {
 		if len(inputWords) == 0 {
 			continue
 		}
-		command, exists := getCommands()[inputWords[0]]
+		command, exists := cfg.commands[inputWords[0]]
 		if !exists {
 			fmt.Printf("Unknown command\n")
 		} else {
-			err := command.callback()
+			err := command.callback(cfg)
 			if err != nil {
 				fmt.Printf("Error executing command: %s\n", err)
 			}
@@ -45,7 +45,7 @@ func startRepl() {
 type cliCommand struct {
 	name        string
 	description string
-	callback    func() error
+	callback    func(*config) error
 }
 
 func getCommands() map[string]cliCommand {
@@ -61,4 +61,8 @@ func getCommands() map[string]cliCommand {
 			callback:    commandHelp,
 		},
 	}
+}
+
+type config struct {
+	commands map[string]cliCommand
 }
