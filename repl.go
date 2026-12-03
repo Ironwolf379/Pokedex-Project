@@ -60,9 +60,22 @@ func getCommands() map[string]cliCommand {
 			description: "Displays a help message",
 			callback:    commandHelp,
 		},
+		"map": {
+			name:        "map",
+			description: "Displays the names of 20 location areas in the Pokemon world",
+			callback:    commandMapf,
+		},
+		"mapb": {
+			name:        "mapb",
+			description: "Displays the names of 20 previous location areas in the Pokemon world",
+			callback:    commandMapb,
+		},
 	}
 }
 
 type config struct {
 	commands map[string]cliCommand
+
+	Next_location_url string
+	Prev_location_url string
 }
