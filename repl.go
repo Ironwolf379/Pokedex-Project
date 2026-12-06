@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/Ironwolf379/Pokedex-Project/internal/pokecache"
 )
 
 func cleanInput(text string) []string {
@@ -78,4 +80,6 @@ type config struct {
 
 	Next_location_url string
 	Prev_location_url string
+
+	cache pokecache.Cache
 }

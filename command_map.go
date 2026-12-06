@@ -15,21 +15,34 @@ func commandMapf(cfg *config) error {
 		request_url = cfg.Next_location_url
 	}
 
-	req, err := http.NewRequest("GET", request_url, nil)
-	if err != nil {
-		return fmt.Errorf("Request for location areas failed: %v", err)
-	}
-
-	client := &http.Client{}
-	resp, err := client.Do(req)
-	if err != nil {
-		return fmt.Errorf("Request for location areas failed: %v", err)
-	}
-
-	defer resp.Body.Close()
+	//Check cache for requested url, unmarshal cached result if found else make new http request
 	var respBody locationAreas
-	if err := json.NewDecoder(resp.Body).Decode(&respBody); err != nil {
-		return fmt.Errorf("Request for location areas failed: %v", err)
+	if val, ok := cfg.cache.Get(request_url); ok {
+		if err := json.Unmarshal(val, &respBody); err != nil {
+			return fmt.Errorf("Failed to unmarshal cached response: %v", err)
+		}
+	} else {
+		req, err := http.NewRequest("GET", request_url, nil)
+		if err != nil {
+			return fmt.Errorf("Request for location areas failed: %v", err)
+		}
+
+		client := &http.Client{}
+		resp, err := client.Do(req)
+		if err != nil {
+			return fmt.Errorf("Request for location areas failed: %v", err)
+		}
+
+		defer resp.Body.Close()
+		if err := json.NewDecoder(resp.Body).Decode(&respBody); err != nil {
+			return fmt.Errorf("Request for location areas failed: %v", err)
+		}
+
+		marshRespBody, err := json.Marshal(respBody)
+		if err != nil {
+			return fmt.Errorf("Failed to marshal response body for caching: %v", err)
+		}
+		cfg.cache.Add(request_url, marshRespBody)
 	}
 
 	cfg.Next_location_url = respBody.Next
@@ -44,22 +57,33 @@ func commandMapf(cfg *config) error {
 
 func commandMapb(cfg *config) error {
 	if cfg.Prev_location_url != "" {
-
-		req, err := http.NewRequest("GET", cfg.Prev_location_url, nil)
-		if err != nil {
-			return fmt.Errorf("Request for location areas failed: %v", err)
-		}
-
-		client := &http.Client{}
-		resp, err := client.Do(req)
-		if err != nil {
-			return fmt.Errorf("Request for location areas failed: %v", err)
-		}
-
-		defer resp.Body.Close()
 		var respBody locationAreas
-		if err := json.NewDecoder(resp.Body).Decode(&respBody); err != nil {
-			return fmt.Errorf("Request for location areas failed: %v", err)
+		if val, ok := cfg.cache.Get(cfg.Prev_location_url); ok {
+			if err := json.Unmarshal(val, &respBody); err != nil {
+				return fmt.Errorf("Failed to unmarshal cached response: %v", err)
+			}
+		} else {
+			req, err := http.NewRequest("GET", cfg.Prev_location_url, nil)
+			if err != nil {
+				return fmt.Errorf("Request for location areas failed: %v", err)
+			}
+
+			client := &http.Client{}
+			resp, err := client.Do(req)
+			if err != nil {
+				return fmt.Errorf("Request for location areas failed: %v", err)
+			}
+
+			defer resp.Body.Close()
+			if err := json.NewDecoder(resp.Body).Decode(&respBody); err != nil {
+				return fmt.Errorf("Request for location areas failed: %v", err)
+			}
+
+			marshRespBody, err := json.Marshal(respBody)
+			if err != nil {
+				return fmt.Errorf("Failed to marshal response body for caching: %v", err)
+			}
+			cfg.cache.Add(cfg.Prev_location_url, marshRespBody)
 		}
 
 		cfg.Next_location_url = respBody.Next
