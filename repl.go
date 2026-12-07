@@ -9,6 +9,9 @@ import (
 	"github.com/Ironwolf379/Pokedex-Project/internal/pokecache"
 )
 
+const location_area_url = "https://pokeapi.co/api/v2/location-area/"
+const commandReturnLimit = "?limit=20"
+
 func cleanInput(text string) []string {
 	loweredText := strings.ToLower(text)     //lowercase the input text
 	splitText := strings.Fields(loweredText) //split the text into words, removing any extra whitespace
@@ -33,7 +36,7 @@ func startRepl(cfg *config) {
 		if !exists {
 			fmt.Printf("Unknown command\n")
 		} else {
-			err := command.callback(cfg)
+			err := command.callback(cfg, inputWords[1:]...)
 			if err != nil {
 				fmt.Printf("Error executing command: %s\n", err)
 			}
@@ -47,7 +50,7 @@ func startRepl(cfg *config) {
 type cliCommand struct {
 	name        string
 	description string
-	callback    func(*config) error
+	callback    func(cfg *config, args ...string) error
 }
 
 func getCommands() map[string]cliCommand {
@@ -71,6 +74,11 @@ func getCommands() map[string]cliCommand {
 			name:        "mapb",
 			description: "Displays the names of 20 previous location areas in the Pokemon world",
 			callback:    commandMapb,
+		},
+		"explore": {
+			name:        "explore",
+			description: "Display the names of all Pokémon found in that area",
+			callback:    commandExplore,
 		},
 	}
 }

@@ -6,14 +6,14 @@ import (
 	"net/http"
 )
 
-const location_area_url = "https://pokeapi.co/api/v2/location-area/?limit=20"
-
-func commandMapf(cfg *config) error {
+func commandMapf(cfg *config, args ...string) error {
 	request_url := location_area_url
 
 	if cfg.Next_location_url != "" {
 		request_url = cfg.Next_location_url
 	}
+
+	request_url += commandReturnLimit
 
 	//Check cache for requested url, unmarshal cached result if found else make new http request
 	var respBody locationAreas
@@ -55,7 +55,7 @@ func commandMapf(cfg *config) error {
 	return nil
 }
 
-func commandMapb(cfg *config) error {
+func commandMapb(cfg *config, args ...string) error {
 	if cfg.Prev_location_url != "" {
 		var respBody locationAreas
 		if val, ok := cfg.cache.Get(cfg.Prev_location_url); ok {
