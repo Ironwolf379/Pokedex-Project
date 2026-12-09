@@ -9,8 +9,10 @@ import (
 	"github.com/Ironwolf379/Pokedex-Project/internal/pokecache"
 )
 
-const location_area_url = "https://pokeapi.co/api/v2/location-area/"
+const basePokiapiURL = "https://pokeapi.co/api/v2/"
+const location_area_url = basePokiapiURL + "location-area/"
 const commandReturnLimit = "?limit=20"
+const pokemonURL = basePokiapiURL + "pokemon/"
 
 func cleanInput(text string) []string {
 	loweredText := strings.ToLower(text)     //lowercase the input text
@@ -80,6 +82,11 @@ func getCommands() map[string]cliCommand {
 			description: "Display the names of all Pokémon found in that area",
 			callback:    commandExplore,
 		},
+		"catch": {
+			name:        "catch",
+			description: "Attempts to catch a Pokemon",
+			callback:    commandCatch,
+		},
 	}
 }
 
@@ -90,4 +97,6 @@ type config struct {
 	Prev_location_url string
 
 	cache pokecache.Cache
+
+	pokedex map[string]pokemonInfo
 }
